@@ -87,16 +87,20 @@ main{padding-bottom:max(41px,calc(3vh + env(safe-area-inset-bottom)))}
 @keyframes seal-glint{0%,65%,100%{opacity:0}76%{opacity:.95}}
 .hit:active{background:radial-gradient(ellipse,#ffde9327,transparent 66%)}
 .s1.open .seal-light,.s1 .flap{display:none}
-.envelope-pocket{position:absolute;inset:55% 25.5% 12% 27%;opacity:0;perspective:450px;pointer-events:none}
+/* A flat stack keeps the hinge independent of the paper and front wall. */
+.envelope-pocket{position:absolute;inset:55% 25.5% 12% 27%;opacity:0;isolation:isolate;overflow:visible;pointer-events:none}
 .open .envelope-pocket{opacity:1}
-.lid,.cover,.insert{position:absolute;inset:0;background:linear-gradient(138deg,#fcdfad,#bd905f);border:1px solid #b7894d}
-.cover{clip-path:polygon(0 15%,50% 59%,100% 15%,100% 100%,0 100%);background:linear-gradient(148deg,#e7c99d,#fff0ca 50%,#ca9e6d)}
-.lid{clip-path:polygon(0 0,100% 0,50% 65%);transform-origin:top;background:linear-gradient(#f4daad,#d7aa78)}
-.insert{inset:3% 9% 7%;background:linear-gradient(125deg,#ffebba,#fff5d9)}
-.open .lid{animation:lift-lid .85s var(--ease-out) .14s both}
-.open .insert{animation:lift-paper 1s var(--ease-out) .36s both}
-@keyframes lift-lid{to{transform:rotateX(158deg)}}
-@keyframes lift-paper{to{transform:translateY(-56%) rotate(-4deg)}}
+.envelope-pocket::before{content:"";position:absolute;inset:1px;z-index:0;background:linear-gradient(155deg,#d2ab77,#a27650)}
+.lid,.cover,.insert{position:absolute;inset:0;border:1px solid #b7894d}
+.cover{z-index:3;clip-path:polygon(0 15%,50% 59%,100% 15%,100% 100%,0 100%);background:linear-gradient(148deg,#e7c99d,#fff0ca 50%,#ca9e6d)}
+.lid{z-index:4;clip-path:polygon(0 0,100% 0,50% 65%);transform-origin:50% 0;backface-visibility:visible;background:linear-gradient(#f4daad,#d7aa78)}
+.insert{z-index:2;inset:3% 9% 7%;background:linear-gradient(125deg,#ffebba,#fff5d9)}
+.open .lid{animation:lift-lid 600ms ease-in-out 100ms both, hinge-layer 600ms step-end 100ms both}
+.open .insert{animation:lift-paper 820ms var(--ease-out) 720ms both}
+@keyframes lift-lid{from{transform:perspective(450px) rotateX(0deg)}to{transform:perspective(450px) rotateX(158deg)}}
+/* The flap crosses 90 degrees just after the midpoint of this symmetric turn. */
+@keyframes hinge-layer{0%{z-index:4}54.1%,100%{z-index:1}}
+@keyframes lift-paper{from{transform:translateY(0) rotate(0deg)}to{transform:translateY(-110%) rotate(-4deg)}}
 .relic{display:block;position:relative;width:max-content;max-width:100%;margin:auto;animation:sway 5.5s ease-in-out infinite alternate}
 .choice:nth-child(even) .relic{animation-delay:-2.1s;animation-duration:6.4s}
 .choice:nth-child(3n) .relic{animation-delay:-4.2s;animation-duration:7s}
