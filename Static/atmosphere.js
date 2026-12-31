@@ -3,7 +3,7 @@ const levels=[
  {name:'BALANCED',snow:81,stars:13,gold:16,fps:30,dpr:1.2,burst:74},
  {name:'HIGH',snow:117,stars:20,gold:23,fps:60,dpr:1.5,burst:108}
 ]
-const preferences=document.querySelector('#effects')
+
 const glow=document.createElement('canvas')
 glow.width=glow.height=48
 const brush=glow.getContext('2d')
@@ -78,7 +78,7 @@ function draw(t){
  frame=requestAnimationFrame(draw)
  const interval=previous?t-previous:0
  previous=t
- if(preferences.value==='auto'&&interval){
+ if(interval){
   lag=interval>26?lag+1:Math.max(0,lag-.55)
   if(lag>32&&tier>0){setTier(tier-1);lag=0}
  }
@@ -153,19 +153,10 @@ function resume(){
  previous=last=lag=0
  document.documentElement.classList.toggle('paused',document.hidden)
  document.documentElement.classList.toggle('reduced-motion',reduced())
- motionToggle.hidden=!motion.matches
- motionToggle.textContent=motionOverride?'Use system motion':'Enable motion'
- motionToggle.setAttribute('aria-pressed',String(motionOverride))
  ctx.clearRect(0,0,innerWidth,innerHeight)
  if(!document.hidden&&!reduced())frame=requestAnimationFrame(draw)
 }
-preferences.onchange=()=>{
- setTier(preferences.value==='auto'?(matchMedia('(pointer:coarse)').matches?1:2):Number(preferences.value))
- resume()
-}
-const motionToggle=document.querySelector('#motion-toggle')
-motionToggle.onclick=()=>{motionOverride=!motionOverride;particles.length=0;flight=null;resume()}
 setTier(tier)
 addEventListener('resize',resize)
-document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelHold?.();resume()})
-motion.addEventListener?.('change',()=>{motionOverride=false;particles.length=0;flight=null;resume()})
+document.addEventListener('visibilitychange',resume)
+motion.addEventListener?.('change',()=>{particles.length=0;flight=null;resume()})

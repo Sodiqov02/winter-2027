@@ -1,126 +1,86 @@
-const $=q=>document.querySelector(q), main=$('main'), canvas=$('canvas'),ctx=canvas.getContext('2d')
+const canvas=document.querySelector('canvas')
+const ctx=canvas.getContext('2d')
 const motion=matchMedia('(prefers-reduced-motion: reduce)')
-let motionOverride=false
-const reduced=()=>motion.matches&&!motionOverride
-const names=['The Invitation','Leave It Behind','A Little Light','A Little Challenge','Make a Wish','A Letter For You','The Finale']
-const wishes=['Success in my studies','New adventures','Happiness','Inner peace','Something unexpected']
-const phrases=['pride in your studies','adventures worth remembering','moments of pure happiness','a quiet sense of peace','a wonderful surprise']
-let scene=0,locked=false,chosen=[],cancelHold
-const img=i=>i+(webp?'.webp':'.jpg')
-const webp=document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp')
-let nextArt
-function go(delay=0){
- if(locked)return
- locked=true
- const skipMotion=reduced()
- const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))
- Promise.all([wait(skipMotion?0:delay),nextArt?.decode?.().catch(()=>{})]).then(async()=>{
-  if(!skipMotion){
-   fly(innerWidth*.28,innerHeight*.68,innerWidth*.48,-innerHeight*.51,.86)
-   main.classList.add('passing')
-   await wait(420)
-  }
-  render(scene%7+1)
-  scrollTo(0,0)
-  main.classList.remove('out')
-  locked=false
-  main.focus({preventScroll:true})
- })
+const reduced=()=>motion.matches
+const panels=Array.from(document.querySelectorAll('.panel'))
+const find=selector=>document.querySelector(selector)
+const all=selector=>Array.from(document.querySelectorAll(selector))
+const lid=find('.lid'),paper=find('.insert'),pocket=find('.envelope-pocket')
+const baubles=all('.s2 .float'),lanterns=all('.s3 .float')
+const letters=all('.word span'),star=find('.star')
+const lines=all('article p,article i')
+const clamp=x=>Math.max(0,Math.min(1,x))
+const smooth=x=>clamp(x)**2*(3-2*clamp(x))
+let scene=1,scrollFrame=0
+let finaleTimer,finaleActive=false
+const lastBall=[0,0,0]
+
+function envelope(progress){
+ const angle=158*smooth((progress-.06)/.41)
+ const lift=smooth((progress-.49)/.49)
+ pocket.style.opacity=clamp(progress*14)
+ lid.style.transform='perspective(450px) rotateX('+angle+'deg)'
+ lid.style.zIndex=angle<90?4:1
+ paper.style.transform='translateY('+(-110*lift)+'%) rotate('+(-4*lift)+'deg)'
+ panels[0].classList.toggle('open',progress>.05)
+ find('.guide').style.opacity=1-clamp(progress*3)
 }
-function render(n){
- scene=n;particles.length=0;resume();cancelHold=null
- if(n===1)chosen=[]
- main.className='out s'+n;main.tabIndex=-1
- const first=n===1
- main.innerHTML='<div class="art"><img alt="" src="'+img(n)+'">'+(first?'<div class="flap"></div><div class="seal" style="background-image:url('+img(12)+')"></div>':'')+'</div><header>0'+n+' &nbsp; '+names[n-1]+'</header>'
- const lights={1:[[15,70,23],[72,42,14]],4:[[21,60,18]],6:[[38,42,19]]}
- const art=$('.art')
- for(const [x,y,size] of lights[n]||[]){
-  art.insertAdjacentHTML('beforeend',`<i class="light" style="--x:${x}%;--y:${y}%;--size:${size}%"></i>`)
+function finale(active){
+ if(active===finaleActive)return
+ finaleActive=active
+ clearTimeout(finaleTimer)
+ if(!active)return
+ let remaining=12
+ function launch(){
+  sprinkle(innerWidth*(.18+Math.random()*.64),innerHeight*(.13+Math.random()*.31),Math.min(innerWidth*.27,180),true)
+  if(--remaining)finaleTimer=setTimeout(launch,510)
  }
- if(first)art.insertAdjacentHTML('beforeend','<i class="seal-light"></i><i class="envelope-glint"></i><div class="envelope-pocket"><div class="insert"></div><div class="cover"></div><div class="lid"></div></div>')
- const add=html=>main.insertAdjacentHTML('beforeend',html)
- const next=(label,fn=()=>go())=>{add('<button class="next">'+label+'</button>');$('.next').onclick=fn}
- if(first){
- add('<h1><em>Dear Asal,</em></h1><p>Something special is waiting for you.</p><button class="hit" aria-label="Break the seal"></button>')
- next('Open the letter',()=>{
- if(locked)return
- main.classList.add('open')
- const r=$('.seal').getBoundingClientRect()
- sprinkle(r.left+r.width/2,r.top,155)
- fly(r.left+r.width/2,r.top,innerWidth*.4,-innerHeight*.49,1.35)
- go(1700)
+ launch()
+}
+function updateStory(){
+ scrollFrame=0
+ const h=innerHeight
+ const bounds=panels.map(panel=>panel.getBoundingClientRect())
+ const extra=panels[0].parentElement.offsetHeight-panels[0].offsetHeight
+ const rows=lines.map(line=>line.getBoundingClientRect().top)
+ const centers=baubles.map(ball=>ball.getBoundingClientRect())
+ const next=bounds.findIndex(box=>box.bottom>h*.5)
+ const current=next<0?7:next+1
+ if(scene!==current){
+  ctx.clearRect(0,0,innerWidth,innerHeight)
+  particles.length=0
+  flight=null
+  scene=current
+ }
+ const still=reduced()
+ const progress=i=>(h-bounds[i].top)/h
+ envelope(still?0:clamp(scrollY/Math.max(1,extra)))
+ baubles.forEach((ball,i)=>{
+  const amount=still?0:smooth((progress(1)-.98-i*.095)/.3)
+  const rect=centers[i]
+  if(lastBall[i]<.4&&amount>=.4&&rect.bottom>0&&rect.top<h)
+   sprinkle(rect.left+rect.width/2,rect.top+rect.height/2,110)
+  lastBall[i]=amount
+  ball.style.opacity=1-amount
+  ball.style.transform='scale('+(1-amount*.65)+')'
  })
- $('.hit').onclick=$('.next').onclick
- }
- if(n===2||n===3){
- const light=n===3
- add(light?'<h1>What do you wish<br>for in 2027?</h1><p>Tap the lanterns to send them up.</p>':'<h1>What would you like<br>to leave in 2026?</h1><p>Tap a bauble to let it go.</p>')
- add('<div class="choices">'+(light?wishes:['Overthinking','Bad memories','Self-doubt']).map(w=>'<button class="choice"><span class="relic"><img alt="" src="'+img(n+6)+'"><i></i></span>'+w+'</button>').join('')+'</div>')
- next('Skip')
- document.querySelectorAll('.choice').forEach((b,i)=>b.onclick=()=>{
- if(locked)return
- b.disabled=true
- if(light)chosen.push(phrases[i])
- const r=b.firstChild.getBoundingClientRect();if(!light)sprinkle(r.left+r.width/2,r.top+r.height/2,100)
- b.append(' ✓');$('.next').textContent='Continue'
+ lanterns.forEach((lamp,i)=>{
+  const up=still?0:smooth((progress(2)-.94-i*.07)/.45)
+  lamp.style.transform='translateY('+(-up*65)+'vh) scale('+(1-up*.6)+')'
+  lamp.style.opacity=1-smooth(up*2.3)
  })
- }
- if(n===4){
- add('<h1>Unscramble the word.</h1><output aria-live="polite"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></output><div class="tiles">'+[...'EVELBIE'].map(l=>'<button>'+l+'</button>').join('')+'</div><div><button id="hint">Hint</button><button id="undo">Undo</button></div><p aria-live="polite" id="note"></p>')
- next('Skip')
- let stack=[]
- function update(){
- let word=stack.map(b=>b.textContent).join('')
- document.querySelectorAll('output span').forEach((slot,i)=>slot.textContent=word[i]||'')
- $('#note').textContent=word.length===7?'Try again. Undo a letter.':''
- if(word==='BELIEVE'){
- $('output').classList.add('solved');$('#hint').parentNode.hidden=true
- $('#note').innerHTML='Always believe in yourself,<br>even when things get difficult.'
- $('.next').textContent='Continue';sprinkle(innerWidth/2,160)
- }}
- document.querySelectorAll('.tiles button').forEach(b=>b.onclick=()=>{const from=b.getBoundingClientRect()
- stack.push(b);b.disabled=true;update()
- const slot=$('output').children[stack.length-1]
- const to=slot.getBoundingClientRect()
- if(!reduced())slot.animate([
-  {transform:`translate(${from.left-to.left}px,${from.top-to.top}px)`,opacity:.4},
-  {transform:'translate(0,0)',opacity:1}
- ],{duration:420,easing:'cubic-bezier(.22,1,.36,1)'})})
- $('#undo').onclick=()=>{if(stack.length)stack.pop().disabled=false;update()}
- $('#hint').onclick=()=>$('#note').textContent='B E L _ _ _ _   ·   Have faith in yourself.'
- update()
- }
- if(n===5){
- add('<h1>Close your eyes<br>and make a wish.</h1><p>Don’t tell anyone. Even me. :)</p><button id="star" aria-label="Hold for three seconds"><img draggable="false" alt="" src="'+img(10)+'"></button><p>Hold the star for 3 seconds</p><progress id="hold-progress" aria-label="Wish progress" max="3000" value="0"></progress>')
- const star=$('#star');let timer,progressTimer
- cancelHold=()=>{clearTimeout(timer);timer=null;star.classList.remove('charging');$('#hold-progress').max=3000;$('#hold-progress').value=0;clearInterval(progressTimer)}
- function start(){
- if(timer||locked)return
- star.classList.add('charging');const began=performance.now();progressTimer=setInterval(()=>$('#hold-progress').value=performance.now()-began,70)
- timer=setTimeout(()=>{
- clearInterval(progressTimer);$('#hold-progress').value=3000;const r=star.getBoundingClientRect();star.style.visibility='hidden'
- fly(innerWidth/2,r.top+r.height/2,innerWidth*.43,-r.top,1.55);go(1650)
- },3000)
- }
- star.onpointerdown=e=>{star.setPointerCapture(e.pointerId);start()}
- star.oncontextmenu=e=>e.preventDefault()
- star.onpointerup=star.onpointercancel=star.onlostpointercapture=star.onblur=cancelHold
- star.onkeydown=e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();start()}}
- star.onkeyup=cancelHold
- }
- if(n===6){
- let list=chosen.length>1?chosen.slice(0,-1).join(', ')+' and '+chosen.at(-1):chosen[0]
- add('<article style="background-image:linear-gradient(#fff3dadb,#fff3dadb),url('+img(11)+')"><h1>Dear Asal,</h1><p>I hope 2027 brings you closer to everything you’ve been working for.</p>'+(list?'<p>I hope you find '+list+' along the way.</p>':'')+'<p>May your English improve, your dreams grow bigger, and your days be filled with reasons to smile.</p><p>May Allah bless you and your family, protect you and guide you towards everything that is good for you.</p><p>And whenever you feel like giving up, remember how far you’ve already come.</p><p>Happy New Year, Asal.</p><i>— Akobir</i></article>')
- next('One last surprise')
- }
- if(n===7){
- add('<div class="count"><span>3</span></div><h1>Happy New Year, Asal!<br><em>2027</em></h1>')
- const count=$('.count')
- setTimeout(()=>count.innerHTML='<span>2</span>',1050);setTimeout(()=>count.innerHTML='<span>1</span>',2050)
- setTimeout(()=>count.remove(),3250)
- for(let i=0;i<12;i++)setTimeout(()=>{if(scene===7)sprinkle(innerWidth*(.15+Math.random()*.7),innerHeight*(.11+Math.random()*.32),Math.min(innerWidth*.24,170),true)},3250+i*510)
- setTimeout(()=>{add('<p>By the way…<br>This little website was made especially for you.</p>');next('Experience it again')},6600)
- }
- nextArt=new Image();nextArt.src=img(n%7+1)
+ letters.forEach((letter,i)=>{
+  const offset=still?0:1-smooth((progress(3)-.38-i*.045)/.33)
+  letter.style.transform='translate('+((i-3)*offset*8)+'px,'+((i%2?32:-26)*offset)+'px)'
+  letter.style.opacity=1-offset*.8
+ })
+ const travel=still?0:smooth((progress(4)-1.01)/.42)
+ star.style.setProperty('--shine',still?.55:smooth((progress(4)-.38)/.48))
+ star.style.setProperty('--trail',travel)
+ star.style.transform='translate('+(travel*64)+'vw,'+(-travel*24)+'vh) scale('+(1-travel*.72)+')'
+ lines.forEach((line,i)=>line.style.opacity=still?1:.18+.82*smooth((h-rows[i])/(h*.19)))
+ finale(!still&&!document.hidden&&scene===7&&progress(6)>.58)
+}
+function queueStory(){
+ if(!scrollFrame&&!document.hidden)scrollFrame=requestAnimationFrame(updateStory)
 }
