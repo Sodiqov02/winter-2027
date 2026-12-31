@@ -45,7 +45,7 @@ function updateStory(){
  const rows=lines.map(line=>line.getBoundingClientRect().top)
  const centers=baubles.map(ball=>ball.getBoundingClientRect())
  const next=bounds.findIndex(box=>box.bottom>h*.5)
- const current=next<0?7:next+1
+ const current=next<0?8:next+1
  if(scene!==current){
   ctx.clearRect(0,0,innerWidth,innerHeight)
   particles.length=0

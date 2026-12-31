@@ -89,3 +89,22 @@ section{position:relative}
 @media(max-height:650px){.panel{padding-top:20px}h1,h2{margin-top:18px}.s4 .art{width:340px}.s7 p{font-size:18px}}
 @media(min-aspect-ratio:1/1){.s1 h1{margin:2vh 0 1vh}.s1 em{font-size:10vh}.s1 p{font-size:clamp(18px,3vh,28px)}}
 @media(prefers-reduced-motion:reduce){.scroll-story .s1{padding-bottom:0}.s1 .panel{position:relative}*,*::after{animation:none!important;transition:none!important}.guide span{transform:rotate(45deg)}}
+@font-face{font-family:Allura;src:url(allura-latin-400-normal.woff2);font-display:swap}
+#universe{
+ --space:#03040a;--champagne:#f8dca1;
+ min-height:100vh;min-height:100svh;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ padding:calc(24px + env(safe-area-inset-top)) 0 calc(25px + env(safe-area-inset-bottom));
+ isolation:isolate;overflow:hidden;color:#fff5ee;
+ background:linear-gradient(#060c1b,transparent 17%),var(--space)
+}
+#universe::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 40%,#a61e462b,transparent 52%),radial-gradient(ellipse at 23% 22%,#19274a55,transparent 45%);opacity:var(--depth,1)}
+#universe header{font-size:clamp(9px,2.5vw,11px);gap:9px}
+.orbit{position:relative;width:min(100vw,62vh,680px);aspect-ratio:1}
+#words{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.orbit h2{position:absolute;top:45%;left:50%;transform:translate(-50%,-50%);margin:0;color:var(--champagne);font:italic clamp(42px,min(14vw,9vh),88px)/1 Book,Georgia;text-shadow:0 0 23px #e0995188}
+.closing{width:min(94%,570px);padding:0 12px}
+.closing p{font-size:clamp(20px,min(5.7vw,3.3vh),32px);line-height:1.2;margin:0 auto .85em}
+.closing p:last-child{font-style:italic;color:var(--champagne);margin:1.15em auto 0;font-size:clamp(18px,4.7vw,25px)}
+.closing span{display:inline-block;font:clamp(44px,7vh,75px)/1.18 Allura,Book,cursive;margin-top:4px}
+@media(max-height:650px){.orbit{width:min(95vw,54vh)}.closing p{font-size:18px}.closing p:last-child{margin-top:10px}#universe{padding-block:20px}}

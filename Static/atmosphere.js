@@ -154,9 +154,10 @@ function resume(){
  document.documentElement.classList.toggle('paused',document.hidden)
  document.documentElement.classList.toggle('reduced-motion',reduced())
  ctx.clearRect(0,0,innerWidth,innerHeight)
- if(!document.hidden&&!reduced())frame=requestAnimationFrame(draw)
+ if(!document.hidden&&!reduced()&&!document.body.classList.contains("cosmic"))frame=requestAnimationFrame(draw)
 }
 setTier(tier)
 addEventListener('resize',resize)
 document.addEventListener('visibilitychange',resume)
 motion.addEventListener?.('change',()=>{particles.length=0;flight=null;resume()})
+
