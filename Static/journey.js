@@ -1,5 +1,7 @@
 const $=q=>document.querySelector(q), main=$('main'), canvas=$('canvas'),ctx=canvas.getContext('2d')
 const motion=matchMedia('(prefers-reduced-motion: reduce)')
+let motionOverride=false
+const reduced=()=>motion.matches&&!motionOverride
 const names=['The Invitation','Leave It Behind','A Little Light','A Little Challenge','Make a Wish','A Letter For You','The Finale']
 const wishes=['Success in my studies','New adventures','Happiness','Inner peace','Something unexpected']
 const phrases=['pride in your studies','adventures worth remembering','moments of pure happiness','a quiet sense of peace','a wonderful surprise']
@@ -10,7 +12,7 @@ let nextArt
 function go(delay=0){
  if(locked)return
  locked=true
- const skipMotion=motion.matches
+ const skipMotion=reduced()
  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))
  Promise.all([wait(skipMotion?0:delay),nextArt?.decode?.().catch(()=>{})]).then(async()=>{
   if(!skipMotion){
@@ -36,7 +38,7 @@ function render(n){
  for(const [x,y,size] of lights[n]||[]){
   art.insertAdjacentHTML('beforeend',`<i class="light" style="--x:${x}%;--y:${y}%;--size:${size}%"></i>`)
  }
- if(first)art.insertAdjacentHTML('beforeend','<i class="seal-light"></i><div class="envelope-pocket"><div class="insert"></div><div class="cover"></div><div class="lid"></div></div>')
+ if(first)art.insertAdjacentHTML('beforeend','<i class="seal-light"></i><i class="envelope-glint"></i><div class="envelope-pocket"><div class="insert"></div><div class="cover"></div><div class="lid"></div></div>')
  const add=html=>main.insertAdjacentHTML('beforeend',html)
  const next=(label,fn=()=>go())=>{add('<button class="next">'+label+'</button>');$('.next').onclick=fn}
  if(first){
@@ -81,7 +83,7 @@ function render(n){
  stack.push(b);b.disabled=true;update()
  const slot=$('output').children[stack.length-1]
  const to=slot.getBoundingClientRect()
- if(!motion.matches)slot.animate([
+ if(!reduced())slot.animate([
   {transform:`translate(${from.left-to.left}px,${from.top-to.top}px)`,opacity:.4},
   {transform:'translate(0,0)',opacity:1}
  ],{duration:420,easing:'cubic-bezier(.22,1,.36,1)'})})

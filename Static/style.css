@@ -62,7 +62,7 @@ article i{display:block;text-align:right}
 .s7 p{font-style:italic;max-width:19em}
 .s7 h1{margin-top:2vh}
 @media(max-height:650px){main{padding-top:20px;padding-bottom:16px}h1{margin-top:18px}.s3 .choices{row-gap:5px}.s4 .art{width:340px}.s7 p{font-size:17px}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.reduced-motion *,.reduced-motion *::before,.reduced-motion *::after{animation:none!important;transition:none!important}
 #star+p{background:#060c1bc9;padding:5px 14px;border-radius:20px;font-size:18px}
 main:focus{outline:none}
 .s1 p{max-width:16em}
@@ -139,9 +139,21 @@ article p:nth-of-type(2){--line:2}article p:nth-of-type(3){--line:3}article p:nt
 [data-effects=LITE] .s5>.art{animation:art-in .56s var(--ease-out) both}
 [data-effects=LITE] .relic i{animation:none;opacity:.56}
 .paused *{animation-play-state:paused!important}
-@media(prefers-reduced-motion:reduce){
- .choice:disabled .relic{opacity:.25}
- .open .lid,.open .insert{transform:none}
- .seal-light{opacity:0}
+.reduced-motion .choice:disabled .relic{opacity:.25}
+.reduced-motion .seal-light,.reduced-motion .envelope-glint{opacity:0}
+#motion-toggle{display:block;margin-top:3px;min-height:32px;padding:0 8px;color:var(--gold);border:1px solid #e8c98b66;border-radius:4px}
+#motion-toggle[hidden]{display:none}
+.s1 .light{animation-duration:2.6s}
+.s1 .light:nth-last-of-type(even){animation-duration:3.4s;animation-delay:-.5s}
+.s1 .seal-light{background:none;overflow:hidden;animation:none}
+.seal-light::after,.envelope-glint::after{
+ content:"";position:absolute;inset:-25% -60%;
+ background:linear-gradient(109deg,transparent 37%,#ffe7a753 46%,#fff5d4c4 49%,#ffdf8b42 53%,transparent 62%);
+ animation:foil-sweep 5.8s ease-in-out infinite;
 }
-
+.envelope-glint{position:absolute;pointer-events:none;overflow:hidden;inset:55% 25.5% 12% 27%;mix-blend-mode:screen;clip-path:polygon(0 0,100% 2%,99% 96%,0 100%)}
+.envelope-glint::after{opacity:.61;animation-delay:-.4s}
+.open .envelope-glint{display:none}
+@keyframes foil-sweep{0%{transform:translateX(-64%)}32%,100%{transform:translateX(64%)}}
+@keyframes sway{from{transform:translate(-4px,5px) rotate(-7deg)}to{transform:translate(4px,-11px) rotate(7deg)}}
+.s2 .relic,.s3 .relic{transform-origin:50% 8%}
